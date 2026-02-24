@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Test - Socio Pulse</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .test-button:hover {
+            background: #45a049;
+        }
+        .result {
+            background: #f9f9f9;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 4px;
+            border-left: 4px solid #4CAF50;
+            white-space: pre-wrap;
+            font-family: monospace;
+        }
+        .error {
+            border-left-color: #f44336;
+            background: #ffebee;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .status.connected {
+            background: #e8f5e8;
+            color: #2e7d32;
+            border: 1px solid #4caf50;
+        }
+        .status.disconnected {
+            background: #ffebee;
+            color: #c62828;
+            border: 1px solid #f44336;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔧 Socio Pulse API Test</h1>
+    <p>This page helps you test the API integration and verify that all endpoints are working correctly.</p>
+
+    <div class="test-section">
+        <h2>API Status</h2>
+        <div id="api-status" class="status disconnected">Checking API connection...</div>
+        <button class="test-button" onclick="checkApiStatus()">Check Status</button>
+    </div>
+
+    <div class="test-section">
+        <h2>Dashboard Data Test</h2>
+        <p>Test the main dashboard data endpoint:</p>
+        <button class="test-button" onclick="testDashboardData('movies', '1h')">Movies (1h)</button>
+        <button class="test-button" onclick="testDashboardData('sports', '24h')">Sports (24h)</button>
+        <button class="test-button" onclick="testDashboardData('general', '7d')">General (7d)</button>
+        <div id="dashboard-result" class="result" style="display: none;"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Instagram API Test</h2>
+        <p>Test Instagram API endpoints (requires valid API keys):</p>
+        <button class="test-button" onclick="testInstagramAuth()">Test Auth URL</button>
+        <button class="test-button" onclick="testInstagramSearch()">Test Search</button>
+        <div id="instagram-result" class="result" style="display: none;"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Twitter API Test</h2>
+        <p>Test Twitter API endpoints (requires valid API keys):</p>
+        <button class="test-button" onclick="testTwitterSearch()">Test Search</button>
+        <button class="test-button" onclick="testTwitterTrends()">Test Trends</button>
+        <div id="twitter-result" class="result" style="display: none;"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>YouTube API Test</h2>
+        <p>Test YouTube API endpoints (requires valid API keys):</p>
+        <button class="test-button" onclick="testYouTubeSearch()">Test Search</button>
+        <button class="test-button" onclick="testYouTubeVideo()">Test Video Details</button>
+        <div id="youtube-result" class="result" style="display: none;"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Sentiment Analysis Test</h2>
+        <p>Test the sentiment analysis endpoint:</p>
+        <button class="test-button" onclick="testSentiment('I love this movie!')">Positive Text</button>
+        <button class="test-button" onclick="testSentiment('This movie is terrible.')">Negative Text</button>
+        <button class="test-button" onclick="testSentiment('The movie was okay.')">Neutral Text</button>
+        <div id="sentiment-result" class="result" style="display: none;"></div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:3000/api';
+
+        async function checkApiStatus() {
+            const statusDiv = document.getElementById('api-status');
+            try {
+                const response = await fetch(`${API_BASE_URL}/health`);
+                if (response.ok) {
+                    const data = await response.json();
+                    statusDiv.className = 'status connected';
+                    statusDiv.textContent = `✅ API Connected - ${data.timestamp}`;
+                } else {
+                    throw new Error('API not responding');
+                }
+            } catch (error) {
+                statusDiv.className = 'status disconnected';
+                statusDiv.textContent = `❌ API Not Connected - ${error.message}`;
+            }
+        }
+
+        async function testDashboardData(topic, timeRange) {
+            const resultDiv = document.getElementById('dashboard-result');
+            resultDiv.style.display = 'block';
+            resultDiv.textContent = 'Loading...';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/dashboard/data?topic=${topic}&timeRange=${timeRange}`);
+                const data = await response.json();
+                resultDiv.textContent = JSON.stringify(data, null, 2);
+                resultDiv.className = 'result';
+            } catch (error) {
+                resultDiv.textContent = `Error: ${error.message}`;
+                resultDiv.className = 'result error';
+            }
+        }
+
+        async function testInstagramAuth() {
+            const resultDiv = document.getElementById('instagram-result');
+            resultDiv.style.display = 'block';
+            resultDiv.textContent = 'Loading...';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/instagram/auth`);
+                const data = await response.json();
+                resultDiv.textContent = `Auth URL: ${data.authUrl}`;
+                resultDiv.className = 'result';
+            } catch (error) {
+                resultDiv.textContent = `Error: ${error.message}`;
+                resultDiv.className = 'result error';
+            }
+        }
+
+        async function testInstagramSearch() {
+            const resultDiv = document.getElementById('instagram-result');
+            resultDiv.style.display = 'block';
+            resultDiv.textContent = 'Loading...';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/instagram/search?query=movies`);
+                const data = await response.json();
+                resultDiv.textContent = JSON.stringify(data, null, 2);
+                resultDiv.className = 'result';
+            } catch (error) {
+                resultDiv.textContent = `Error: ${error.message}`;
+                resultDiv.className = 'result error';
+            }
+        }
+
+        async function testTwitterSearch() {
+            const resultDiv = document.getElementById('twitter-result');
+            resultDiv.style.display = 'block';
+            resultDiv.textContent = 'Loading...';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/twitter/search?query=movies&max_results=5`);
+                const data = await response.json();
+                resultDiv.textContent = JSON.stringify(data, null, 2);
+                resultDiv.className = 'result';
+            } catch (error) {
+                resultDiv.textContent = `Error: ${error.message}`;
+                resultDiv.className = 'result error';
+            }
+        }
+
+        async function testTwitterTrends() {
+            const resultDiv = document.getElementById('twitter-result');
+            resultDiv.style.display = 'block';
+            resultDiv.textContent = 'Loading...';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/twitter/trends`);
+                const data = await response.json();
+                resultDiv.textContent = JSON.stringify(data, null, 2);
+                resultDiv.className = 'result';
+            } catch (error) {
+                resultDiv.textContent = `Error: ${error.message}`;
+                resultDiv.className = 'result error';
+            }
+        }
+
+        async function testYouTubeSearch() {
+            const resultDiv = document.getElementById('youtube-result');
+            resultDiv.style.display = 'block';
+            resultDiv.textContent = 'Loading...';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/youtube/search?query=movies&maxResults=5`);
+                const data = await response.json();
+                resultDiv.textContent = JSON.stringify(data, null, 2);
+                resultDiv.className = 'result';
+            } catch (error) {
+                resultDiv.textContent = `Error: ${error.message}`;
+                resultDiv.className = 'result error';
+            }
+        }
+
+        async function testYouTubeVideo() {
+            const resultDiv = document.getElementById('youtube-result');
+            resultDiv.style.display = 'block';
+            resultDiv.textContent = 'Loading...';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/youtube/video/dQw4w9WgXcQ`);
+                const data = await response.json();
+                resultDiv.textContent = JSON.stringify(data, null, 2);
+                resultDiv.className = 'result';
+            } catch (error) {
+                resultDiv.textContent = `Error: ${error.message}`;
+                resultDiv.className = 'result error';
+            }
+        }
+
+        async function testSentiment(text) {
+            const resultDiv = document.getElementById('sentiment-result');
+            resultDiv.style.display = 'block';
+            resultDiv.textContent = 'Loading...';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/sentiment/analyze`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ text: text })
+                });
+                const data = await response.json();
+                resultDiv.textContent = JSON.stringify(data, null, 2);
+                resultDiv.className = 'result';
+            } catch (error) {
+                resultDiv.textContent = `Error: ${error.message}`;
+                resultDiv.className = 'result error';
+            }
+        }
+
+        // Check API status on page load
+        window.onload = function() {
+            checkApiStatus();
+        };
+    </script>
+</body>
+</html>
